@@ -60,3 +60,13 @@ __pycache__/
 # Training output
 logs/
 outputs/
+
+# Local tools, test receipts, inputs, and browser state
+/.tools/
+/.run-results/
+/research-inputs/
+/.playwright-cli/
+/NvStreamer-*.etli
+/.env
+/.env.*
+!/.env.example

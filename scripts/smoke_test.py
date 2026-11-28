@@ -8,7 +8,9 @@ and the timeline rather than isaacsim.core, so it does not depend on which
 high-level Isaac Sim API is current.
 """
 
+import math
 import sys
+import traceback
 
 from isaacsim import SimulationApp
 
@@ -21,6 +23,8 @@ from pxr import Gf, Usd, UsdGeom, UsdPhysics  # noqa: E402
 START_HEIGHT = 2.0
 CUBE_SIZE = 0.2
 STEPS = 300
+REST_STEPS = 30
+HEIGHT_TOLERANCE = 0.02
 
 
 def build_stage():
@@ -61,17 +65,28 @@ def main():
     timeline.play()
     for _ in range(STEPS):
         simulation_app.update()
+    first_height = cube_height(cube)
+    for _ in range(REST_STEPS):
+        simulation_app.update()
+    z = cube_height(cube)
     timeline.stop()
 
-    z = cube_height(cube)
-    print(f"cube height after {STEPS} steps: {z:.3f} m (started at {START_HEIGHT} m)")
-    if z > START_HEIGHT - 0.5:
-        print("smoke test FAILED: the cube did not fall, physics is not stepping")
+    expected = CUBE_SIZE / 2
+    print(
+        f"cube heights at steps {STEPS} and {STEPS + REST_STEPS}: "
+        f"{first_height:.3f} m, {z:.3f} m (started at {START_HEIGHT} m)",
+        flush=True,
+    )
+    if not all(math.isfinite(height) for height in (first_height, z)):
+        print("smoke test FAILED: non-finite cube height", flush=True)
         return 1
-    if z < 0.0:
-        print("smoke test FAILED: the cube fell through the ground")
+    if max(abs(first_height - expected), abs(z - expected)) > HEIGHT_TOLERANCE:
+        print(f"smoke test FAILED: the cube did not settle near {expected:.3f} m", flush=True)
         return 1
-    print("smoke test passed")
+    if abs(first_height - z) > HEIGHT_TOLERANCE / 4:
+        print("smoke test FAILED: the cube is still moving vertically", flush=True)
+        return 1
+    print("smoke test passed", flush=True)
     return 0
 
 
@@ -79,6 +94,8 @@ if __name__ == "__main__":
     code = 1
     try:
         code = main()
+    except Exception:
+        traceback.print_exc()
     finally:
-        simulation_app.close()
+        simulation_app.close(exit_code=code)
     sys.exit(code)

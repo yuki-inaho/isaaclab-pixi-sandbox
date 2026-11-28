@@ -23,6 +23,21 @@ CUDA 12.8 is the minimum your NVIDIA driver must support, not the version it has
 
 Isaac Lab v3.0.0-beta2 is available as a **separate, optional environment**. Install it only if you want reinforcement learning. See [section 5](#5-isaac-lab).
 
+## Sandbox quick start
+
+This sandbox builds on [isaac-pixi at `f9c4162`](https://github.com/Chandan-kumar-R/isaac-pixi/tree/f9c416238488bc61786efd7fc4ff71aad98d03e4). With Pixi and Just available, run these commands from the sandbox root.
+
+```bash
+just install
+just doctor
+just smoke
+mkdir -p .run-results
+just image .run-results/cube.png
+just verify-image .run-results/cube.png
+```
+
+[Japanese onboarding](docs/ONBOARDING.md) covers requirements, evidence and handoff. The [browser runbook](docs/BROWSER.md) shows how to use Playwright to change a live Isaac Sim scene and capture the resulting RTX camera frames. The [repository skill](skills/isaacsim-pixi/SKILL.md) covers GPU, KasmVNC and browser checks.
+
 ---
 
 ## Contents
@@ -77,8 +92,8 @@ export PATH="$HOME/.pixi/bin:$PATH"
 #### 2.2 Get this project
 
 ```bash
-git clone https://github.com/Chandan-kumar-R/isaac-pixi.git
-cd isaac-pixi
+git clone https://github.com/yuki-inaho/isaaclab-pixi-sandbox.git
+cd isaaclab-pixi-sandbox
 ```
 
 All commands below are run from this directory.
@@ -96,7 +111,7 @@ Clones Isaac Lab at the pinned tag into `./IsaacLab`, about 150 MB, using only `
 #### 2.4 Install Isaac Sim
 
 ```bash
-pixi install
+pixi install --locked
 ```
 
 Installs Isaac Sim, PyTorch and ~200 other packages into `.pixi/envs/default`. Expect **20–45 minutes** and ~26 GB on the first run; downloads are cached, so later installs take minutes.

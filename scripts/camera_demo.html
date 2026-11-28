@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isaac Sim Camera Demo</title>
+<style>
+  :root { color-scheme: dark; font: 1rem/1.5 system-ui, sans-serif; background: #151a20; }
+  main { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; }
+  img { display: block; width: 100%; height: auto; background: #080b0f; border-radius: .5rem; }
+  button { font: inherit; margin: 1rem .5rem 0 0; padding: .45rem .8rem; cursor: pointer; }
+  button:disabled { cursor: wait; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Isaac Sim Camera Demo</h1>
+  <img id="frame" src="/frame.png" width="320" height="240" alt="Isaac Sim camera frame of the cube">
+  <button data-color="red">Red material</button>
+  <button data-color="blue">Blue material</button>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  const buttons = document.querySelectorAll('button');
+  const image = document.querySelector('#frame');
+  const status = document.querySelector('#status');
+  let frameUrl;
+  for (const button of buttons) {
+    button.addEventListener('click', async () => {
+      const color = button.dataset.color;
+      buttons.forEach(control => { control.disabled = true; });
+      status.textContent = 'Rendering…';
+      try {
+        const response = await fetch('/material/' + color, { method: 'POST' });
+        if (!response.ok) throw new Error('Render failed (' + response.status + ')');
+        const nextUrl = URL.createObjectURL(await response.blob());
+        if (frameUrl) URL.revokeObjectURL(frameUrl);
+        frameUrl = nextUrl;
+        image.src = frameUrl;
+        await image.decode();
+        status.textContent = button.textContent + ' rendered';
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        buttons.forEach(control => { control.disabled = false; });
+      }
+    });
+  }
+</script>
+</body>
+</html>
