@@ -28,6 +28,6 @@ isaaclab-pixi-sandbox に改名後、Pixi は環境の移動を検出して再�
 
 - **KasmVNC**。保存済み設定の読込・書込を無効化すると、試行1は 112.572 秒、試行2は 15.584 秒で `app ready`。両試行でグリッドと FPS を確認した。試行2では `Create → Mesh → Cube` で `/World/Cube` が表示され、3D ビューポートの Z ハンドルをドラッグすると `Translate Z` が 0.5 から 1.32954 に変化した。初期の通常起動との条件差には待ち時間もあり、黒画面の根本原因は未確定。
 - **ブラウザカメラ**。Playwright 1.56.1 がボタンを押し、赤→青→赤の PNG を保存。表示された 320×240 フレームの中央 20×20 で一致した画素数は 400、393、400。スクリーンショットを目視し、切り替え直後の残色を減らすために RGB を取得するたびに色を判定し、8 回連続で一致してから表示するようにした。
-- **WebRTC**。ブラウザ側のシグナリングとセッション開始を確認したが、Kit の `Failed to create video stream 0` で切断。受信動画は 0 フレーム。H.264 の独立検査も `OpenEncodeSessionEx failed: unsupported device (2)` で失敗した。再現手順と判定は [ブラウザ操作](../../../docs/BROWSER.md#nvidia-webrtc)。
+- **WebRTC**。ブラウザ側のシグナリングとセッション開始を確認したが、Kit の `Failed to create video stream 0` で切断。Kit の `app ready`（再試験では起動後 11.037 秒）を待ってから接続しても再現した。H.264 の独立検査も `OpenEncodeSessionEx failed: unsupported device (2)` で終了コード 187。再現手順と判定は [ブラウザ操作](../../../docs/BROWSER.md#nvidia-webrtc)。
 - **物理**。検査を強化した版で、300 および 330 ステップ時点とも 0.100 m。開始時は 2.000 m。終了コード 0。
 - **画像**。320×240 PNG を保存して再読込できた。非黒 76,800 画素、赤判定 30,207 画素。

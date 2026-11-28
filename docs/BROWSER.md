@@ -32,9 +32,9 @@ Kit のフル画面を低遅延の映像として扱う経路。カメラデモ�
 
 1. `just webrtc-encoder` を実行し、NVENC が H.264 のフレームを生成できることを確認する。Stream SDK は TCP 49100 と UDP 47998 を使うため、外部に公開していないホストまたはコンテナ内で試験する。Kit のシグナリングは全インターフェイスで待ち受ける。
 2. 端末 A で `just webrtc-sim`、端末 B で `just webrtc-viewer`。NVIDIA のサンプルを Git 管理外に生成し、`127.0.0.1:8210` で配信する。初回ビルドには Node.js 20 以上、npm 10 以上、Python 3 と npm レジストリへのアクセスが必要。
-3. 配信とビューアーが起動したら、端末 C で `just browser-check webrtc .run-results/webrtc-check` を実行する。Chromium は Sim と同じネットワーク名前空間で起動する。TCP のページ転送だけでは UDP の動画が届かない。
+3. Kit のログに `app ready` が出て、ビューアーが起動したら、端末 C で `just browser-check webrtc .run-results/webrtc-check` を実行する。Chromium は Sim と同じネットワーク名前空間で起動する。TCP のページ転送だけでは UDP の動画が届かない。
 4. 受信の判定は動画幅が正でデコード済みフレームが複数あること。次に `webrtc.png` を目視し、3D が表示されていれば画面の操作前後を撮影する。試験後に A と B の各プロセスを終了する。
 
-RTX 5090 / 580.178.04 の Vast.ai 環境では Chromium からセッションが確立し、Kit からのカスタムメッセージも受信した。その直後、Kit が `Failed to create video stream 0`、ブラウザが `SERVER_DISCONNECTED` を記録した。動画は幅 0、高さ 0、デコード 0。FFmpeg でも `OpenEncodeSessionEx failed: unsupported device (2)` が再現した。三次元表示と入力操作はこの経路では未達。NVENC の失敗と、Kit の `await_viewport` が継続する症状はどちらも観測された。両者の因果関係とインスタンス側の詳細原因は未確定。
+RTX 5090 / 580.178.04 の Vast.ai 環境では Chromium からセッションが確立した直後に、Kit が `Failed to create video stream 0`、ブラウザが `SERVER_DISCONNECTED` を記録した。初回の接続は Kit の起動完了前だったため、新規に起動し、約 11 秒で `app ready` が出てから同じ接続を行った。再試験の動画は幅 0、高さ 0、デコード 0 フレームで、60 秒後に終了コード 1。FFmpeg の独立試験は `OpenEncodeSessionEx failed: unsupported device (2)`、終了コード 187。三次元表示と入力操作はこの経路では未達。インスタンス側で NVENC が利用できない詳細原因は未確定。
 
 公式のポートと前提条件は [Isaac Sim 6.0.1 Livestream Clients](https://docs.isaacsim.omniverse.nvidia.com/6.0.1/installation/manual_livestream_clients.html)。ビューアーの生成と接続値は [NVIDIA の固定版 Web Viewer Dockerfile](https://github.com/isaac-sim/IsaacSim/blob/9160c0e95d85da98cb3906402f5784b6ad2bc33f/tools/docker/web-viewer/Dockerfile) を参照。
